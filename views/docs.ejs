@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoMerch Pro | API Documentation</title>
+    <script src="/vendor/tailwind-3.4.16.js"></script>
+    <script src="/vendor/lucide-0.460.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; }
+        .console-text { font-family: 'Fira Code', 'Menlo', monospace; }
+        .premium-card { background: white; border: 1px solid #F1F5F9; box-shadow: 0 4px 20px -10px rgba(0,0,0,0.05); }
+        .method-badge { font-family: 'Fira Code', monospace; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 6px; }
+        .method-get { background: #ECFDF5; color: #059669; }
+        .method-post { background: #EFF6FF; color: #2563EB; }
+        pre { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.6; }
+        .anchor-link:target { animation: highlight 1.2s ease; }
+        @keyframes highlight { 0% { background-color: #FEF9C3; } 100% { background-color: transparent; } }
+    </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen">
+
+    <nav class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="w-4 h-4 text-emerald-400 fill-emerald-400"></i>
+                </div>
+                <span class="font-extrabold text-sm">GoMerch <span class="text-emerald-500">Pro</span></span>
+            </a>
+            <a href="/" class="text-xs font-semibold text-slate-500 hover:text-slate-900 flex items-center gap-1">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-5 py-10 flex flex-col lg:flex-row gap-10">
+
+        <!-- Sidebar -->
+        <aside class="lg:w-56 flex-shrink-0">
+            <div class="sticky top-20">
+                <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-3">Navigasi</h3>
+                <nav class="flex flex-col gap-1 text-sm">
+                    <a href="#overview" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">Overview</a>
+                    <a href="#auth" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">Autentikasi</a>
+                    <div class="pl-3 flex flex-col text-xs text-slate-500">
+                        <a href="#auth-otp" class="px-3 py-1 hover:text-slate-900">Request OTP</a>
+                        <a href="#auth-verify" class="px-3 py-1 hover:text-slate-900">Verify OTP</a>
+                        <a href="#auth-refresh" class="px-3 py-1 hover:text-slate-900">Refresh Token</a>
+                    </div>
+                    <a href="#account" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">Akun</a>
+                    <div class="pl-3 flex flex-col text-xs text-slate-500">
+                        <a href="#api-validate" class="px-3 py-1 hover:text-slate-900">Validate Token</a>
+                        <a href="#api-me" class="px-3 py-1 hover:text-slate-900">Get Profile</a>
+                    </div>
+                    <a href="#qris" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">QRIS</a>
+                    <div class="pl-3 flex flex-col text-xs text-slate-500">
+                        <a href="#qris-create-json" class="px-3 py-1 hover:text-slate-900">Create QRIS (JSON)</a>
+                        <a href="#qris-create" class="px-3 py-1 hover:text-slate-900">Create QRIS (PNG)</a>
+                        <a href="#qris-status" class="px-3 py-1 hover:text-slate-900">Check Status</a>
+                    </div>
+                    <a href="#transactions" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">Transaksi</a>
+                    <div class="pl-3 flex flex-col text-xs text-slate-500">
+                        <a href="#api-history" class="px-3 py-1 hover:text-slate-900">History</a>
+                        <a href="#api-payouts" class="px-3 py-1 hover:text-slate-900">Payouts</a>
+                    </div>
+                    <a href="#integration" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">API Integrasi (v1)</a>
+                    <div class="pl-3 flex flex-col text-xs text-slate-500">
+                        <a href="#v1-setup" class="px-3 py-1 hover:text-slate-900">Setup</a>
+                        <a href="#v1-create" class="px-3 py-1 hover:text-slate-900">Buat QRIS</a>
+                        <a href="#v1-status" class="px-3 py-1 hover:text-slate-900">Cek Status</a>
+                        <a href="#v1-webhook" class="px-3 py-1 hover:text-slate-900">Webhook</a>
+                    </div>
+                    <a href="#errors" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium text-slate-600">Error Handling</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Content -->
+        <main class="flex-1 min-w-0 flex flex-col gap-10">
+
+            <section id="overview" class="anchor-link">
+                <h1 class="text-2xl font-extrabold mb-2">API Documentation</h1>
+                <p class="text-slate-500 text-sm leading-relaxed mb-4">
+                    GoMerch Pro menyediakan REST API sederhana untuk integrasi GoBiz Merchant: autentikasi via OTP, pembuatan QRIS dinamis, pengecekan status pembayaran, riwayat transaksi, dan data payout. Semua response dalam format JSON, kecuali endpoint <code class="bg-slate-100 px-1 rounded text-xs">/api/qris/create</code> yang mengembalikan gambar PNG.
+                </p>
+                <div class="premium-card rounded-xl p-4 flex items-start gap-3">
+                    <i data-lucide="info" class="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0"></i>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Base URL menyesuaikan tempat aplikasi ini di-deploy, contoh: <span class="console-text bg-slate-100 px-1 rounded">https://gomerch.example.com</span>. Semua endpoint berada di bawah root path tersebut.
+                    </p>
+                </div>
+                <div class="premium-card rounded-xl p-4 flex items-start gap-3 mt-3">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0"></i>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Jika server dijalankan dengan env <span class="console-text bg-slate-100 px-1 rounded">ACCESS_KEY</span>, semua endpoint <span class="console-text bg-slate-100 px-1 rounded">/auth/*</span> dan <span class="console-text bg-slate-100 px-1 rounded">/api/*</span> wajib mengirim header <span class="console-text bg-slate-100 px-1 rounded">X-Access-Key</span>. Semua endpoint juga dibatasi rate limit per IP (OTP: 5 request / 15 menit per IP, 3 per nomor).
+                    </p>
+                </div>
+            </section>
+
+            <!-- AUTH -->
+            <section id="auth" class="anchor-link">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="key-round" class="w-4 h-4 text-emerald-500"></i> Autentikasi</h2>
+
+                <div id="auth-otp" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/auth/otp</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Mengirim permintaan kode OTP ke nomor HP yang terdaftar di GoBiz.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "phone": "081234567890"   // format 08…, 62…, +62…, atau 8… diterima
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": { ... },
+  "phone": "+6281234567890"
+}</pre>
+                </div>
+
+                <div id="auth-verify" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/auth/verify</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Memverifikasi kode OTP yang dikirim ke HP untuk mendapatkan access token & refresh token.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "otp": "1234",   // 4–8 digit
+  "otp_token": "&lt;otp_token dari /auth/otp&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": {
+    "access_token": "...",
+    "refresh_token": "...",
+    "expires_in": 3600
+  }
+}</pre>
+                </div>
+
+                <div id="auth-refresh" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/auth/refresh/token</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Memperbarui access token menggunakan refresh token yang masih berlaku.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "refresh_token": "&lt;refresh_token&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": {
+    "access_token": "...",
+    "refresh_token": "...",
+    "expires_in": 3600
+  }
+}</pre>
+                    <p class="text-xs text-slate-400 mt-2">⚠️ Error 401 jika <code class="bg-slate-100 px-1 rounded">refresh_token</code> kosong atau tidak valid.</p>
+                </div>
+            </section>
+
+            <!-- ACCOUNT -->
+            <section id="account" class="anchor-link">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-emerald-500"></i> Akun</h2>
+
+                <div id="api-validate" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/validate</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Memvalidasi access token dan mengembalikan informasi user/merchant.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "user": { "merchant_id": "...", ... }
+}</pre>
+                </div>
+
+                <div id="api-me" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/me</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Mengambil detail profil merchant berdasarkan access token.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": { "user": { ... } }
+}</pre>
+                </div>
+            </section>
+
+            <!-- QRIS -->
+            <section id="qris" class="anchor-link">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="qr-code" class="w-4 h-4 text-emerald-500"></i> QRIS</h2>
+
+                <div id="qris-create-json" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/qris/create</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Membuat QRIS dinamis dan mendaftarkannya di server. Pakai <code class="bg-slate-100 px-1 rounded">qris_id</code> dari response untuk cek status. QRIS statis divalidasi (format TLV, CRC, mata uang IDR) sebelum diproses.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "amount": 15000,              // bilangan bulat 1–9999999999
+  "static_qr": "00020101021126...",
+  "unique_code": true           // opsional: tambah Rp1–99 agar nominal unik
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "qris_id": "8b0e…",
+  "amount": 15037,              // nominal yang harus dibayar
+  "base_amount": 15000,
+  "created_at": "2026-11-27T07:00:00.000Z",
+  "qr_string": "00020101021226...",
+  "qr_image": "data:image/png;base64,...",
+  "warning": null               // terisi jika ada QRIS lain menunggu dengan nominal sama
+}</pre>
+                </div>
+
+                <div id="qris-create" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-get">GET</span>
+                        <code class="text-sm font-bold">/api/qris/create</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Membuat QRIS dinamis dengan nominal tertentu berdasarkan QRIS statis milik merchant. Mengembalikan gambar PNG secara langsung. Info sesi ada di header <code class="bg-slate-100 px-1 rounded">X-QRIS-Id</code>, <code class="bg-slate-100 px-1 rounded">X-QRIS-Amount</code>, <code class="bg-slate-100 px-1 rounded">X-QRIS-Created-At</code>.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Query Parameters</p>
+                    <pre>amount       number   Nominal transaksi, bilangan bulat (wajib)
+static_qr    string   String QRIS statis merchant (wajib)
+unique_code  boolean  Tambah Rp1–99 ke nominal (opsional)</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Contoh Request</p>
+                    <pre>GET /api/qris/create?amount=15000&static_qr=00020101021126...</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <p class="text-xs text-slate-500">Content-Type: <code class="bg-slate-100 px-1 rounded">image/png</code> — gambar QRIS yang sudah disisipi nominal dan CRC16.</p>
+                </div>
+
+                <div id="qris-status" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/qris/status</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Mengecek apakah QRIS sudah dibayar dengan mencocokkan jurnal transaksi setelah waktu pembuatan QRIS (waktu server). Satu transaksi hanya bisa menandai satu QRIS sebagai PAID.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body (disarankan)</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;",
+  "qris_id": "&lt;qris_id dari /api/qris/create&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Request Body (legacy)</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;",
+  "amount": 15000,
+  "created_at": "2026-06-12T10:00:00.000Z"   // maks 24 jam lalu
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "status": "PAID",   // atau "PENDING"
+  "amount": 15037,
+  "data": { ... } // detail transaksi jika PAID, null jika PENDING
+}</pre>
+                </div>
+            </section>
+
+            <!-- TRANSACTIONS -->
+            <section id="transactions" class="anchor-link">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4 text-emerald-500"></i> Transaksi</h2>
+
+                <div id="api-history" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/history</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Mengambil riwayat transaksi (jurnal) merchant. Jika <code class="bg-slate-100 px-1 rounded">startTime</code> tidak diisi, default-nya 7 hari terakhir.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;",
+  "startTime": "2026-06-01T00:00:00.000Z"  // opsional
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": { "hits": [ { "amount": 15000, "time": "...", ... } ] }
+}</pre>
+                </div>
+
+                <div id="api-payouts" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="method-badge method-post">POST</span>
+                        <code class="text-sm font-bold">/api/payouts</code>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Mengambil daftar dan status pencairan dana (payout) merchant.</p>
+                    <p class="text-xs font-bold text-slate-600 mb-1">Request Body</p>
+                    <pre>{
+  "token": "&lt;access_token&gt;"
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response</p>
+                    <pre>{
+  "success": true,
+  "data": { ... }
+}</pre>
+                </div>
+            </section>
+
+            <!-- INTEGRATION v1 -->
+            <section id="integration" class="anchor-link">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="plug" class="w-4 h-4 text-emerald-500"></i> API Integrasi (v1)</h2>
+                <p class="text-xs text-slate-500 mb-4">Untuk sistem lain (toko online, kasir, bot). Server memakai QRIS master yang di-upload di dashboard, menambah kode unik, lalu mengecek pembayaran sendiri ke GoBiz. Tidak perlu token GoBiz di sisi klien.</p>
+
+                <div id="v1-setup" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <p class="text-xs font-bold text-slate-600 mb-2">Setup sekali di Dashboard → Integrasi</p>
+                    <ol class="text-xs text-slate-500 list-decimal pl-5 space-y-1">
+                        <li>Upload QRIS master (gambar stiker QRIS statis atau string-nya).</li>
+                        <li>Klik <b>Hubungkan server</b> agar server bisa cek pembayaran sendiri.</li>
+                        <li>Buat API key. Key hanya tampil sekali.</li>
+                        <li>Opsional: isi URL webhook untuk notifikasi otomatis saat dibayar.</li>
+                    </ol>
+                    <p class="text-xs text-slate-500 mt-3">Autentikasi: header <code class="bg-slate-100 px-1 rounded">Authorization: Bearer gm_live_…</code> (atau <code class="bg-slate-100 px-1 rounded">X-API-Key</code>). Rate limit 120 request/menit per key.</p>
+                </div>
+
+                <div id="v1-create" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2"><span class="method-badge method-post">POST</span><code class="text-sm font-bold">/v1/qris</code></div>
+                    <pre>{
+  "amount": 50000,              // wajib, bilangan bulat
+  "reference_id": "INV-001",    // opsional, unik per order (idempotent)
+  "unique_code": true,          // opsional, default true (+Rp1–99)
+  "expires_in_minutes": 30      // opsional, 1–1440
+}</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Response 201</p>
+                    <pre>{
+  "success": true,
+  "qris_id": "8b0e…",
+  "reference_id": "INV-001",
+  "status": "PENDING",
+  "amount": 50037,              // nominal yang harus dibayar pelanggan
+  "base_amount": 50000,
+  "unique_code": 37,
+  "qr_string": "000201010212…",
+  "qr_image": "data:image/png;base64,…",
+  "created_at": "…", "expires_at": "…", "paid_at": null, "payment": null
+}</pre>
+                    <p class="text-xs text-slate-400 mt-2">Kirim ulang dengan <code>reference_id</code> sama dan nominal sama → QRIS yang sama dikembalikan. Nominal berbeda → 409.</p>
+                </div>
+
+                <div id="v1-status" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <div class="flex items-center gap-2 mb-2"><span class="method-badge method-get">GET</span><code class="text-sm font-bold">/v1/qris/{qris_id}</code></div>
+                    <div class="flex items-center gap-2 mb-2"><span class="method-badge method-get">GET</span><code class="text-sm font-bold">/v1/qris?reference_id=INV-001</code></div>
+                    <p class="text-xs text-slate-500 mb-2">Status: <code>PENDING</code>, <code>PAID</code>, atau <code>EXPIRED</code> (belum dibayar dan lewat <code>expires_at</code>). Format sama dengan response create (tanpa <code>qr_image</code>). Jika PAID, <code>payment</code> berisi <code>reference_id</code>, <code>amount</code>, <code>time</code>, <code>payment_type</code>.</p>
+                    <div class="flex items-center gap-2 mb-2 mt-3"><span class="method-badge method-get">GET</span><code class="text-sm font-bold">/v1/merchant</code></div>
+                    <p class="text-xs text-slate-500">Info merchant + kesiapan: <code>master_qris_ready</code>, <code>payment_check_ready</code>, <code>webhook_configured</code>.</p>
+                </div>
+
+                <div id="v1-webhook" class="premium-card rounded-xl p-5 mb-4 anchor-link">
+                    <p class="text-xs font-bold text-slate-600 mb-2">Webhook <code>qris.paid</code></p>
+                    <p class="text-xs text-slate-500 mb-2">Server mengecek QRIS API yang pending tiap 10 detik. Saat dibayar, server kirim POST JSON ke URL webhook. Gagal (bukan 2xx) → dicoba ulang hingga 6 kali (30 dtk, 1, 2, 4, 8 menit). Balas 2xx secepatnya.</p>
+                    <pre>POST /webhook/gomerch
+X-GoMerch-Event: qris.paid
+X-GoMerch-Timestamp: 1764230400
+X-GoMerch-Signature: sha256=&lt;hex&gt;
+
+{ "event": "qris.paid", "created_at": "…", "data": { …objek QRIS, status "PAID"… } }</pre>
+                    <p class="text-xs font-bold text-slate-600 mb-1 mt-3">Verifikasi signature (Node.js)</p>
+                    <pre>const expected = crypto.createHmac('sha256', WEBHOOK_SECRET)
+  .update(req.headers['x-gomerch-timestamp'] + '.' + rawBody)
+  .digest('hex');
+const ok = crypto.timingSafeEqual(
+  Buffer.from('sha256=' + expected),
+  Buffer.from(req.headers['x-gomerch-signature']));
+// Tolak juga jika timestamp lebih dari 5 menit.</pre>
+                </div>
+            </section>
+
+            <!-- ERRORS -->
+            <section id="errors" class="anchor-link pb-10">
+                <h2 class="text-lg font-extrabold mb-4 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-emerald-500"></i> Error Handling</h2>
+                <p class="text-xs text-slate-500 mb-3">Semua endpoint mengembalikan format error yang konsisten dengan <code class="bg-slate-100 px-1 rounded">success: false</code>.</p>
+                <pre>{
+  "success": false,
+  "code": "INVALID_INPUT",   // INVALID_INPUT | UPSTREAM_ERROR | UPSTREAM_UNREACHABLE | RATE_LIMITED | ACCESS_KEY_REQUIRED | QRIS_NOT_FOUND
+  "error": "pesan error"
+}</pre>
+                <table class="w-full text-xs mt-4 border border-slate-100 rounded-xl overflow-hidden">
+                    <thead class="bg-slate-50 text-slate-500">
+                        <tr>
+                            <th class="text-left px-3 py-2 font-bold">Status Code</th>
+                            <th class="text-left px-3 py-2 font-bold">Arti</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr><td class="px-3 py-2 font-mono">400</td><td class="px-3 py-2 text-slate-500">Parameter tidak valid atau request gagal diproses GoBiz</td></tr>
+                        <tr><td class="px-3 py-2 font-mono">401</td><td class="px-3 py-2 text-slate-500">Token / refresh token tidak valid atau expired, atau access key salah</td></tr>
+                        <tr><td class="px-3 py-2 font-mono">404</td><td class="px-3 py-2 text-slate-500">qris_id tidak dikenal (server restart atau lebih dari 2 jam)</td></tr>
+                        <tr><td class="px-3 py-2 font-mono">429</td><td class="px-3 py-2 text-slate-500">Rate limit tercapai, lihat header Retry-After</td></tr>
+                        <tr><td class="px-3 py-2 font-mono">502</td><td class="px-3 py-2 text-slate-500">GoBiz error atau tidak dapat dihubungi</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

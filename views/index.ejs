@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoMerch Pro | Portal Merchant</title>
+    <script src="/vendor/tailwind-3.4.16.js"></script>
+    <script src="/vendor/lucide-0.460.0.min.js"></script>
+    <script src="/vendor/jsQR-1.4.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .step-content { display: none; }
+        .step-content.active { display: block; animation: fadeInUp 0.4s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .console-text { font-family: 'Fira Code', 'Menlo', monospace; font-size: 11px; }
+        .premium-card { background: white; border: 1px solid #F1F5F9; box-shadow: 0 4px 20px -10px rgba(0,0,0,0.05); }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .drop-zone--over { border-color: #10b981 !important; background-color: #ecfdf5 !important; }
+    </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen">
+
+    <nav class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-slate-100">
+        <div class="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                    <i data-lucide="zap" class="w-4 h-4 text-emerald-400 fill-emerald-400"></i>
+                </div>
+                <span class="font-extrabold text-base tracking-tight">GoMerch <span class="text-emerald-600">Pro</span></span>
+            </div>
+            <div id="auth-indicator" class="hidden flex items-center gap-2 px-2.5 py-1 bg-emerald-50 rounded-full border border-emerald-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Connected</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto p-5 md:py-10">
+        
+        <div id="step-login" class="step-content active w-full max-w-md mx-auto pt-6">
+            <div class="premium-card rounded-[2rem] p-8">
+                <div class="mb-8 text-center">
+                    <h2 class="text-2xl font-extrabold text-slate-900">Merchant Access</h2>
+                    <p class="text-slate-400 mt-1 text-sm">Masuk ke dashboard GoBiz Merchant</p>
+                </div>
+                <form id="login-form" class="space-y-5">
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2 mb-3 bg-slate-100 p-1 rounded-xl text-[10px] font-black uppercase tracking-widest">
+                            <button type="button" id="method-phone" onclick="setLoginMethod('phone')" class="py-2 rounded-lg bg-white text-slate-900 shadow-sm">No. HP (SMS)</button>
+                            <button type="button" id="method-email" onclick="setLoginMethod('email')" class="py-2 rounded-lg text-slate-400">Email</button>
+                        </div>
+                        <label id="login-label" class="block text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Nomor HP (terdaftar di GoBiz)</label>
+                        <div id="phone-wrap" class="flex items-center bg-slate-50 border border-slate-200 rounded-xl focus-within:border-emerald-500 transition-all overflow-hidden">
+                            <span class="pl-4 pr-2 text-slate-400 font-bold text-sm">+62</span>
+                            <input type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" id="phone-input" placeholder="81234567890" required class="w-full bg-transparent p-3.5 outline-none font-bold text-slate-700 text-sm">
+                        </div>
+                        <input type="email" id="email-input" autocomplete="email" maxlength="254" placeholder="email@merchant.com" class="hidden w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 outline-none font-bold text-slate-700 text-sm focus:border-emerald-500">
+                        <p class="text-[10px] text-slate-400 ml-1">GoBiz tidak menyediakan OTP via WhatsApp untuk login web. Pilih SMS atau email.</p>
+                    </div>
+                    <button type="submit" id="login-btn" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 group shadow-lg shadow-slate-100">
+                        <span>Lanjutkan</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="step-verify" class="step-content w-full max-w-md mx-auto pt-6">
+            <div class="premium-card rounded-[2rem] p-8">
+                <div class="mb-8 text-center">
+                    <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold">Verifikasi OTP</h2>
+                    <p class="text-slate-400 mt-1 text-sm">Kode dikirim via <span id="otp-channel" class="text-slate-900 font-bold">SMS</span> ke <span id="phone-target" class="text-slate-900 font-bold"></span></p>
+                </div>
+                <form id="verify-form" class="space-y-6">
+                    <input type="hidden" id="otp-token-cache">
+                    <input type="hidden" id="otp-input" required>
+                    <div class="grid grid-cols-4 gap-3" id="otp-boxes">
+                        <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="otp-digit h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit hidden h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit hidden h-16 rounded-2xl border border-slate-200 bg-slate-50 text-center text-3xl font-black text-indigo-600 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-50">
+                    </div>
+                    <p class="text-center text-[10px] font-bold text-slate-400">Tempel kode OTP, kolom akan terisi otomatis.</p>
+                    <button type="submit" id="verify-btn" class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-50">Verifikasi</button>
+                    <button type="button" onclick="goToStep('login')" class="w-full text-slate-400 text-[10px] font-bold uppercase tracking-widest hover:text-slate-600">Ganti Nomor HP</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="step-dashboard" class="step-content space-y-5">
+            <div class="premium-card rounded-3xl p-5 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="w-full md:w-auto grid gap-3 md:grid-cols-2">
+                    <div>
+                        <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Access Token</span>
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
+                            <i data-lucide="key" class="w-3 h-3 text-emerald-500"></i>
+                            <code id="token-val" class="text-[10px] font-mono font-bold text-slate-500 truncate max-w-[150px] md:max-w-[220px]">...</code>
+                            <button onclick="copyToken('token-val', event)" class="p-1.5 hover:bg-white rounded-lg text-slate-400 hover:text-emerald-600 transition-all">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Refresh Token</span>
+                        <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-100 px-3 py-2 rounded-xl">
+                            <i data-lucide="rotate-cw" class="w-3 h-3 text-indigo-500"></i>
+                            <code id="refresh-token-val" class="text-[10px] font-mono font-bold text-indigo-500 truncate max-w-[150px] md:max-w-[220px]">...</code>
+                            <button onclick="copyToken('refresh-token-val', event)" class="p-1.5 hover:bg-white rounded-lg text-slate-400 hover:text-indigo-600 transition-all">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                        <span id="token-status-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                        <span id="token-status-text">Token belum divalidasi</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <button onclick="handleLogout()" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-rose-50 text-rose-600 rounded-xl font-bold text-xs hover:bg-rose-100 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="openQris()" class="flex-1 min-w-[120px] bg-emerald-600 text-white py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-50 hover:bg-emerald-700 transition-all">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">QRIS</span>
+                </button>
+                <button onclick="fetchTransactions()" class="flex-1 min-w-[120px] bg-slate-900 text-white py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-lg shadow-slate-100 hover:bg-slate-800 transition-all">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">History</span>
+                </button>
+                <button onclick="fetchPayouts()" class="flex-1 min-w-[120px] bg-white text-slate-700 py-3.5 px-4 border border-slate-200 rounded-2xl flex items-center justify-center gap-2.5 hover:bg-slate-50 transition-all shadow-sm">
+                    <i data-lucide="landmark" class="w-4 h-4 text-indigo-500"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Payouts</span>
+                </button>
+                <button onclick="openIntegration()" class="flex-1 min-w-[120px] bg-indigo-600 text-white py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-lg shadow-indigo-50 hover:bg-indigo-700 transition-all">
+                    <i data-lucide="plug" class="w-4 h-4"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Integrasi</span>
+                </button>
+            </div>
+
+            <div id="dashboard-loader" class="hidden py-20 text-center bg-white rounded-3xl border border-slate-100">
+                <div class="inline-block animate-spin rounded-full h-8 w-8 border-[3px] border-slate-100 border-t-emerald-600"></div>
+            </div>
+            <div id="dashboard-view" class="min-h-[250px]">
+                <div class="bg-white rounded-[2rem] p-16 text-center border-2 border-dashed border-slate-100 opacity-40">
+                    <i data-lucide="mouse-pointer-2" class="w-8 h-8 text-slate-200 mx-auto mb-3"></i>
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em]">Pilih Menu Untuk Memuat Data</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="fixed bottom-0 left-0 w-full z-[60]">
+        <button onclick="toggleConsole()" class="absolute -top-9 right-5 bg-slate-950 text-white px-4 py-2 rounded-t-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-emerald-600 transition-all">
+            <i data-lucide="terminal" class="w-3 h-3 text-emerald-400"></i> Console
+        </button>
+        <div id="console-body" class="h-0 bg-slate-950 text-emerald-500 transition-all duration-300 overflow-hidden border-t border-emerald-900/30">
+            <div class="p-4 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-3 border-b border-emerald-900/10 pb-2">
+                    <span class="text-[9px] font-black uppercase tracking-widest text-emerald-800">API Traffic Monitor</span>
+                    <button onclick="clearLogs()" class="text-[9px] font-bold hover:text-white">Clear</button>
+                </div>
+                <div id="console-logs" class="flex-1 overflow-y-auto console-text space-y-3 no-scrollbar">
+                    <div class="text-emerald-900 italic">-- Listening for merchant API events --</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="qris-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-5">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeQris()"></div>
+        <div class="relative bg-white rounded-[2.5rem] w-full max-w-sm p-8 shadow-2xl animate-fadeIn max-h-[90vh] overflow-y-auto no-scrollbar">
+            <h3 class="text-xl font-extrabold mb-6 text-center tracking-tight">QRIS Dinamis</h3>
+            <div class="space-y-4">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <label class="block text-[9px] font-black text-slate-400 uppercase mb-2 ml-1">Nominal (IDR)</label>
+                    <input type="number" id="qr-amount" placeholder="30000" min="1" step="1" inputmode="numeric" class="w-full bg-transparent text-xl font-black outline-none text-slate-800">
+                </div>
+
+                <label class="flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 cursor-pointer">
+                    <input type="checkbox" id="qr-unique" class="mt-0.5 accent-emerald-600">
+                    <span class="text-[10px] text-slate-500 leading-snug"><b class="text-slate-700">Kode unik</b> — tambah Rp1–99 ke nominal agar status bayar tidak tertukar saat ada beberapa QRIS dengan nominal sama.</span>
+                </label>
+
+                <div id="drop-zone" class="relative group cursor-pointer border-2 border-dashed border-slate-200 bg-slate-50 rounded-xl p-4 transition-all hover:border-emerald-500 flex flex-col items-center justify-center gap-2">
+                    <input type="file" id="qr-file-input" class="hidden" accept="image/*">
+                    <div class="text-center py-2" id="drop-zone-content">
+                        <i data-lucide="image-plus" class="w-6 h-6 text-slate-400 mx-auto mb-1 group-hover:text-emerald-500"></i>
+                        <p class="text-[9px] font-black text-slate-400 uppercase group-hover:text-emerald-600">Drop static QR here or Click</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <label class="block text-[9px] font-black text-slate-400 uppercase mb-2 ml-1">Static QR String</label>
+                    <textarea id="qr-static" class="w-full bg-transparent text-[10px] font-mono h-16 outline-none resize-none" placeholder="000201010212..."></textarea>
+                </div>
+                
+                <button onclick="handleQRGen()" id="qr-btn" class="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-emerald-50">Generate QR</button>
+                
+                <div id="qr-res" class="hidden text-center space-y-4 pt-4 border-t border-slate-50">
+                    <img id="qr-img" alt="QRIS" class="w-44 h-44 mx-auto border-2 border-slate-50 rounded-2xl p-1 bg-white">
+                    <p class="text-sm font-black text-slate-800">Bayar: <span id="qr-final-amount">-</span></p>
+                    <p id="qr-warning" class="hidden text-[10px] font-bold text-amber-600 bg-amber-50 rounded-lg p-2"></p>
+                    <div class="flex flex-col items-center gap-1.5">
+                        <div class="flex items-center gap-2">
+                             <span id="polling-dot" class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                             <p id="qr-status" class="text-[9px] font-black text-orange-500 tracking-widest uppercase">Waiting Payment</p>
+                        </div>
+                        <button onclick="checkQR()" class="text-emerald-600 text-[9px] font-black underline underline-offset-4 tracking-widest uppercase opacity-60 hover:opacity-100">Manual Check</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let pollingInterval = null;
+        let pollingStartedAt = 0;
+        let qData = null;
+        let isRefreshingToken = false;
+        const POLL_MAX_MS = 30 * 60 * 1000;
+
+        // Escape any value before it goes into innerHTML / template strings.
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"'`]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+        }
+
+        function safeStorageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
+        function safeStorageSet(key, value) { try { localStorage.setItem(key, value); } catch {} }
+        function safeStorageRemove(key) { try { localStorage.removeItem(key); } catch {} }
+
+        const allOtpDigits = Array.from(document.querySelectorAll('.otp-digit'));
+        let otpDigits = allOtpDigits.slice(0, 4);
+        let otpLength = 4;
+        let loginMethod = 'phone';
+
+        function setOtpLength(n) {
+            otpLength = [4, 5, 6].includes(Number(n)) ? Number(n) : 4;
+            otpDigits = allOtpDigits.slice(0, otpLength);
+            allOtpDigits.forEach((el, i) => el.classList.toggle('hidden', i >= otpLength));
+            const grid = document.getElementById('otp-boxes');
+            grid.classList.remove('grid-cols-4', 'grid-cols-5', 'grid-cols-6');
+            grid.classList.add('grid-cols-' + otpLength);
+        }
+
+        function setLoginMethod(method) {
+            loginMethod = method;
+            const isEmail = method === 'email';
+            document.getElementById('phone-wrap').classList.toggle('hidden', isEmail);
+            document.getElementById('email-input').classList.toggle('hidden', !isEmail);
+            document.getElementById('phone-input').required = !isEmail;
+            document.getElementById('email-input').required = isEmail;
+            document.getElementById('login-label').innerText = isEmail ? 'Email akun GoBiz' : 'Nomor HP (terdaftar di GoBiz)';
+            document.getElementById('method-phone').className = 'py-2 rounded-lg ' + (isEmail ? 'text-slate-400' : 'bg-white text-slate-900 shadow-sm');
+            document.getElementById('method-email').className = 'py-2 rounded-lg ' + (isEmail ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400');
+        }
+
+        function syncOtpValue() {
+            document.getElementById('otp-input').value = otpDigits.map(input => input.value).join('');
+        }
+
+        function fillOtpDigits(value) {
+            const digits = value.replace(/\D/g, '').slice(0, otpLength).split('');
+            otpDigits.forEach((input, index) => {
+                input.value = digits[index] || '';
+            });
+            syncOtpValue();
+            if (digits.length === otpLength) document.getElementById('verify-btn').focus();
+            else otpDigits[Math.min(digits.length, otpDigits.length - 1)]?.focus();
+        }
+
+        allOtpDigits.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value.replace(/\D/g, '');
+                if (value.length > 1) {
+                    fillOtpDigits(value);
+                    return;
+                }
+                e.target.value = value;
+                syncOtpValue();
+                if (value && index + 1 < otpLength) allOtpDigits[index + 1].focus();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && allOtpDigits[index - 1]) allOtpDigits[index - 1].focus();
+            });
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                fillOtpDigits(e.clipboardData.getData('text'));
+            });
+        });
+
+        function goToStep(id) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('step-' + id).classList.add('active');
+            document.getElementById('auth-indicator').classList.toggle('hidden', id !== 'dashboard');
+        }
+
+        function toggleConsole() {
+            const el = document.getElementById('console-body');
+            el.style.height = el.style.height === '260px' ? '0px' : '260px';
+        }
+
+        function clearLogs() {
+            document.getElementById('console-logs').innerHTML = `<div class="text-emerald-900 italic">-- Logs cleared --</div>`;
+        }
+
+        function logAPI(method, url, body, status, data) {
+            const logs = document.getElementById('console-logs');
+            if(logs.innerHTML.includes('-- Listening')) logs.innerHTML = '';
+            const logId = 'log-' + Math.random().toString(36).substr(2, 9);
+            const time = new Date().toLocaleTimeString();
+            const statusNum = Number(status) || 0;
+            const html = `
+                <div class="border-l-2 border-emerald-900 pl-3 py-1 animate-fadeIn">
+                    <div class="flex justify-between items-center opacity-60">
+                        <span class="text-[9px] font-bold">${escapeHtml(time)} | ${escapeHtml(method)} ${escapeHtml(url)}</span>
+                        <span class="${statusNum < 400 ? 'text-emerald-400' : 'text-rose-500'} font-bold">${statusNum}</span>
+                    </div>
+                    <div class="mt-1 flex gap-2">
+                        <button onclick="copyLog('${logId}', event)" class="bg-emerald-900/30 px-2 rounded text-[9px] hover:bg-emerald-800">Copy JSON</button>
+                    </div>
+                    <div id="${logId}" class="hidden">${escapeHtml(JSON.stringify({body, data}, null, 2))}</div>
+                </div>
+            `;
+            logs.insertAdjacentHTML('afterbegin', html);
+            while (logs.children.length > 100) logs.lastElementChild.remove();
+        }
+
+        function copyLog(id, e) {
+            navigator.clipboard.writeText(document.getElementById(id).textContent);
+            const btn = e.currentTarget;
+            btn.innerText = 'Copied!';
+            setTimeout(() => btn.innerText = 'Copy JSON', 2000);
+        }
+
+        function copyToken(elementId, e) {
+            navigator.clipboard.writeText(document.getElementById(elementId).innerText);
+            const btn = e.currentTarget;
+            btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>';
+            lucide.createIcons();
+            setTimeout(() => { btn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>'; lucide.createIcons(); }, 2000);
+        }
+
+        function getTokenPair(payload) {
+            const source = payload?.data?.data || payload?.data || payload || {};
+            return {
+                accessToken: source.access_token || source.token || source.accessToken,
+                refreshToken: source.refresh_token || source.refreshToken
+            };
+        }
+
+        function setTokenStatus(text, state = 'idle') {
+            const dot = document.getElementById('token-status-dot');
+            const label = document.getElementById('token-status-text');
+            if (!dot || !label) return;
+            dot.className = 'w-2 h-2 rounded-full ' + (state === 'valid' ? 'bg-emerald-500 animate-pulse' : state === 'invalid' ? 'bg-rose-500' : state === 'refreshing' ? 'bg-indigo-500 animate-pulse' : 'bg-slate-300');
+            label.innerText = text;
+        }
+
+        function saveTokens(accessToken, refreshToken) {
+            if (accessToken) {
+                localStorage.setItem('access_token', accessToken);
+                document.getElementById('token-val').innerText = accessToken;
+            }
+            if (refreshToken) {
+                localStorage.setItem('refresh_token', refreshToken);
+                document.getElementById('refresh-token-val').innerText = refreshToken;
+            }
+        }
+
+        function isExpiredTokenResponse(data, status = 0) {
+            const message = JSON.stringify(data?.error || data?.data?.error || data || '').toLowerCase();
+            return status === 401 || message.includes('expired token') || message.includes('invalid/expired') || message.includes('invalid token');
+        }
+
+        async function refreshAccessToken() {
+            const refresh_token = localStorage.getItem('refresh_token');
+            if (!refresh_token || isRefreshingToken) return false;
+            isRefreshingToken = true;
+            setTokenStatus('Access token expired, mencoba refresh token...', 'refreshing');
+            try {
+                const res = await fetchJSON('/auth/refresh/token', 'POST', { refresh_token });
+                const pair = getTokenPair(res);
+                if (res.success && pair.accessToken) {
+                    saveTokens(pair.accessToken, pair.refreshToken || refresh_token);
+                    setTokenStatus('Token valid setelah refresh', 'valid');
+                    return true;
+                }
+                return false;
+            } finally {
+                isRefreshingToken = false;
+            }
+        }
+
+        async function validateCurrentSession() {
+            const token = localStorage.getItem('access_token');
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (!token) return false;
+            saveTokens(token, refreshToken);
+            setTokenStatus('Memvalidasi token...', 'refreshing');
+            const res = await fetchJSON('/api/validate', 'POST', { token });
+            if (res.success) {
+                setTokenStatus('Token aktif dan valid', 'valid');
+                return true;
+            }
+            if (isExpiredTokenResponse(res, res._httpStatus) && await refreshAccessToken()) return true;
+            forceLogout('Sesi sudah tidak valid. Silakan login lagi.');
+            return false;
+        }
+
+        async function authFetchJSON(url, method, body = {}) {
+            const token = localStorage.getItem('access_token');
+            let payload = { ...body, token };
+            let res = await fetchJSON(url, method, payload);
+            if (res.success || !isExpiredTokenResponse(res, res._httpStatus)) return res;
+
+            const refreshed = await refreshAccessToken();
+            if (!refreshed) {
+                forceLogout('Refresh token expired/invalid. Silakan login ulang.');
+                return res;
+            }
+
+            payload = { ...body, token: localStorage.getItem('access_token') };
+            res = await fetchJSON(url, method, payload);
+            if (!res.success && isExpiredTokenResponse(res, res._httpStatus)) forceLogout('Sesi sudah tidak valid. Silakan login ulang.');
+            return res;
+        }
+
+        async function fetchJSON(url, method, body = null, retriedKey = false) {
+            const headers = { 'Content-Type': 'application/json' };
+            const accessKey = safeStorageGet('access_key');
+            if (accessKey) headers['X-Access-Key'] = accessKey;
+            const options = { method, headers };
+            if(body) options.body = JSON.stringify(body);
+
+            try {
+                const res = await fetch(url, options);
+                const status = res.status;
+                let data;
+                try { data = await res.json(); } catch { data = { success: false, error: 'Response bukan JSON (HTTP ' + status + ')' }; }
+                Object.defineProperty(data, '_httpStatus', { value: status, enumerable: false });
+                logAPI(method, url, body, status, data);
+                if (status === 401 && data.code === 'ACCESS_KEY_REQUIRED' && !retriedKey) {
+                    const key = prompt('Server ini dilindungi access key. Masukkan access key:');
+                    if (key) {
+                        safeStorageSet('access_key', key.trim());
+                        return fetchJSON(url, method, body, true);
+                    }
+                }
+                return data;
+            } catch (err) {
+                logAPI(method, url, body, 0, { error: err.message });
+                throw err;
+            }
+        }
+
+        function errorText(res, fallback) {
+            const err = res?.error;
+            if (typeof err === 'string' && err) return err;
+            if (err && typeof err === 'object') return err.message || JSON.stringify(err);
+            return res?.message || fallback;
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('phone-input').value.replace(/\D/g, '');
+            const email = document.getElementById('email-input').value.trim();
+            const payload = loginMethod === 'email' ? { email } : { phone };
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin rounded-full h-4 w-4 border-2 border-white/20 border-t-white"></span>`;
+            try {
+                const res = await fetchJSON('/auth/otp', 'POST', payload);
+                if(res.success && res.data?.data?.otp_token) {
+                    document.getElementById('otp-token-cache').value = res.data.data.otp_token;
+                    document.getElementById('phone-target').innerText = res.email || res.phone;
+                    const channel = String(res.channel || res.data.data.next_state?.state || 'sms').toLowerCase();
+                    document.getElementById('otp-channel').innerText = { sms: 'SMS', whatsapp: 'WhatsApp', email: 'Email' }[channel] || channel;
+                    setOtpLength(res.data.data.otp_length);
+                    fillOtpDigits('');
+                    goToStep('verify');
+                    otpDigits[0]?.focus();
+                } else alert(errorText(res, "Gagal kirim OTP"));
+            } catch(e) { alert("Network Error"); }
+            finally { 
+                btn.disabled = false; 
+                btn.innerHTML = `<span>Lanjutkan</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        });
+
+        document.getElementById('verify-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const otp = document.getElementById('otp-input').value;
+            const otp_token = document.getElementById('otp-token-cache').value;
+            if (otp.length !== otpLength) return alert(`OTP wajib ${otpLength} digit.`);
+            const btn = document.getElementById('verify-btn');
+            btn.disabled = true;
+            try {
+                const res = await fetchJSON('/auth/verify', 'POST', { otp, otp_token });
+                const pair = getTokenPair(res);
+                if(res.success && pair.accessToken) {
+                    saveTokens(pair.accessToken, pair.refreshToken);
+                    setTokenStatus('Token aktif dan valid', 'valid');
+                    goToStep('dashboard');
+                } else alert(errorText(res, "OTP Salah"));
+            } catch(e) { alert("Verifikasi Gagal"); }
+            finally { btn.disabled = false; }
+        });
+
+        const formatIDR = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+
+        async function fetchTransactions() {
+            setDashboardLoader(true);
+            try {
+                const res = await authFetchJSON('/api/history', 'POST');
+                if (!res.success) { renderError(errorText(res, 'Gagal memuat history')); return; }
+                renderTable("Recent History", ["ID Ref", "Waktu", "Metode", "Nominal"], (res.data?.hits || []).map(h => [
+                    `<span class="font-mono text-[9px] opacity-40">${escapeHtml(h.reference_id)}</span>`,
+                    `<span class="font-bold">${escapeHtml(new Date(h.time).toLocaleString('id-ID'))}</span>`,
+                    `<span class="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded text-[9px] font-black uppercase">${escapeHtml(h.metadata?.transaction?.payment_type || 'N/A')}</span>`,
+                    `<span class="font-black text-emerald-600">${escapeHtml(formatIDR(Number(h.amount) / 100))}</span>`
+                ]));
+            } catch(e) {
+                renderError('Gagal memuat history');
+            } finally {
+                setDashboardLoader(false);
+            }
+        }
+
+        async function fetchPayouts() {
+            setDashboardLoader(true);
+            try {
+                const res = await authFetchJSON('/api/payouts', 'POST');
+                if (!res.success) { renderError(errorText(res, 'Gagal memuat payout')); return; }
+                renderTable("Payout Records", ["Bank", "Recipient", "Status", "Nett"], (res.data?.payouts || []).map(p => [
+                    `<span class="font-black uppercase">${escapeHtml(p.bank_name)}</span>`,
+                    `<span class="text-[10px] text-slate-500">${escapeHtml(p.account_name)}</span>`,
+                    `<span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[9px] font-black uppercase">${escapeHtml(p.status)}</span>`,
+                    `<span class="font-black text-indigo-600">${escapeHtml(formatIDR(parseFloat(p.net_amount) / 100))}</span>`
+                ]));
+            } catch(e) {
+                renderError('Gagal memuat payout');
+            } finally {
+                setDashboardLoader(false);
+            }
+        }
+
+        function renderError(message) {
+            document.getElementById('dashboard-view').innerHTML = `
+                <div class="bg-rose-50 rounded-3xl p-10 text-center border border-rose-100">
+                    <p class="text-xs font-bold text-rose-600">${escapeHtml(message)}</p>
+                </div>`;
+        }
+
+        function renderTable(title, headers, rows) {
+            let html = `
+                <div class="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm animate-fadeIn">
+                    <div class="p-5 border-b border-slate-50 flex justify-between items-center bg-slate-50/30">
+                        <h4 class="text-[9px] font-black text-slate-800 uppercase tracking-widest">${escapeHtml(title)}</h4>
+                        <span class="text-[8px] font-bold text-slate-400 border border-slate-100 bg-white px-2 py-0.5 rounded-full">${rows.length} Items</span>
+                    </div>
+                    <div class="overflow-x-auto no-scrollbar">
+                        <table class="w-full text-left min-w-[500px]">
+                            <thead>
+                                <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest border-b border-slate-50 bg-slate-50/10">
+                                    ${headers.map(h => `<th class="py-4 px-6">${escapeHtml(h)}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                ${rows.length ? rows.map(r => `
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        ${r.map(c => `<td class="py-4 px-6 text-xs">${c}</td>`).join('')}
+                                    </tr>
+                                `).join('') : `<tr><td colspan="${headers.length}" class="py-20 text-center text-slate-300 italic text-[9px] font-bold uppercase tracking-widest">No Data</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('dashboard-view').innerHTML = html;
+        }
+
+        // ================= Integrasi (QRIS master, API, webhook) =================
+        let integrationState = null;
+
+        function decodeQrFile(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve(null);
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = img.width; canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+                        const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const code = jsQR(data.data, data.width, data.height);
+                        resolve(code ? code.data : null);
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = event.target.result;
+                };
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function integrationCall(action, body = {}) {
+            const res = await authFetchJSON('/api/integration/' + action, 'POST', body);
+            if (res.integration) integrationState = res.integration;
+            return res;
+        }
+
+        async function openIntegration() {
+            setDashboardLoader(true);
+            try {
+                const res = await integrationCall('status');
+                if (!res.success) { renderError(errorText(res, 'Gagal memuat integrasi')); return; }
+                renderIntegration();
+            } catch (e) { renderError('Gagal memuat integrasi'); }
+            finally { setDashboardLoader(false); }
+        }
+
+        function fmtDate(v) { return v ? new Date(v).toLocaleString('id-ID') : '-'; }
+
+        function card(title, icon, inner) {
+            return `<div class="bg-white rounded-3xl border border-slate-100 p-5 md:p-6 shadow-sm space-y-3">
+                <h4 class="flex items-center gap-2 text-[10px] font-black text-slate-800 uppercase tracking-widest"><i data-lucide="${icon}" class="w-4 h-4 text-indigo-500"></i>${escapeHtml(title)}</h4>
+                ${inner}</div>`;
+        }
+
+        function renderIntegration(flash = '') {
+            const st = integrationState || {};
+            const info = st.master_info;
+            const origin = location.origin;
+            const masterHtml = info ? `
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div><span class="text-slate-400 block text-[9px] font-bold uppercase">Merchant</span><b>${escapeHtml(info.merchant_name)}</b></div>
+                    <div><span class="text-slate-400 block text-[9px] font-bold uppercase">NMID</span><b class="font-mono">${escapeHtml(info.nmid || '-')}</b></div>
+                    <div><span class="text-slate-400 block text-[9px] font-bold uppercase">Kota</span>${escapeHtml(info.city || '-')}</div>
+                    <div><span class="text-slate-400 block text-[9px] font-bold uppercase">Acquirer</span>${escapeHtml(info.acquirer || '-')}</div>
+                </div>` : `<p class="text-xs text-amber-600 font-bold">Belum ada QRIS master. Upload foto/stiker QRIS statis GoPay Merchant.</p>`;
+
+            const keysHtml = (st.api_keys || []).length ? `<table class="w-full text-xs"><thead><tr class="text-[9px] text-slate-400 uppercase text-left"><th class="py-1">Label</th><th>Key</th><th>Dipakai</th><th></th></tr></thead><tbody>${
+                st.api_keys.map(k => `<tr class="border-t border-slate-50"><td class="py-2 font-bold">${escapeHtml(k.label)}</td><td class="font-mono text-[10px]">${escapeHtml(k.prefix)}</td><td class="text-[10px] text-slate-400">${escapeHtml(fmtDate(k.last_used_at))}</td><td class="text-right"><button data-revoke="${escapeHtml(k.id)}" class="text-rose-500 text-[10px] font-black uppercase">Cabut</button></td></tr>`).join('')
+            }</tbody></table>` : '<p class="text-xs text-slate-400">Belum ada API key.</p>';
+
+            const exampleKey = 'gm_live_xxxxxxxx';
+            const html = `<div class="space-y-4 animate-fadeIn">
+                ${flash}
+                ${card('QRIS Master', 'qr-code', `${masterHtml}
+                    <div class="flex flex-col md:flex-row gap-2">
+                        <label class="flex-1 cursor-pointer border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-3 text-center text-[10px] font-black text-slate-400 uppercase">
+                            <input type="file" id="master-file" accept="image/*" class="hidden">Upload gambar QRIS
+                        </label>
+                        <button id="master-text-toggle" class="text-[10px] font-bold text-slate-400 underline">atau tempel string</button>
+                    </div>
+                    <div id="master-text-wrap" class="hidden space-y-2">
+                        <textarea id="master-text" class="w-full h-16 bg-slate-50 rounded-xl p-2 font-mono text-[10px] outline-none" placeholder="000201010211..."></textarea>
+                        <button id="master-text-save" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Simpan</button>
+                    </div>`)}
+                ${card('Koneksi server ke GoBiz', 'server', `
+                    <p class="text-xs ${st.gobiz_connected ? 'text-emerald-600' : 'text-slate-500'} font-bold">${st.gobiz_connected ? 'Terhubung sejak ' + escapeHtml(fmtDate(st.gobiz_connected_at)) : 'Belum terhubung. Wajib agar status bayar & webhook API jalan tanpa dashboard dibuka.'}</p>
+                    ${st.gobiz_last_error ? `<p class="text-[10px] text-rose-500 font-bold">${escapeHtml(st.gobiz_last_error)}</p>` : ''}
+                    <div class="flex gap-2">
+                        <button id="gobiz-connect" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">${st.gobiz_connected ? 'Hubungkan ulang' : 'Hubungkan server'}</button>
+                        ${st.gobiz_connected ? '<button id="gobiz-disconnect" class="bg-rose-50 text-rose-600 px-4 py-2 rounded-xl text-[10px] font-black uppercase">Putuskan</button>' : ''}
+                    </div>`)}
+                ${card('API Key', 'key-round', `${keysHtml}
+                    <div class="flex gap-2"><input id="key-label" maxlength="60" placeholder="Label, mis. Toko Online" class="flex-1 bg-slate-50 rounded-xl px-3 text-xs outline-none border border-slate-100">
+                    <button id="key-create" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Buat key</button></div>`)}
+                ${card('Webhook (notifikasi PAID)', 'webhook', `
+                    <div class="flex gap-2"><input id="webhook-url" value="${escapeHtml(st.webhook_url || '')}" placeholder="https://shop.example.com/webhook/gomerch" class="flex-1 bg-slate-50 rounded-xl px-3 py-2 text-xs outline-none border border-slate-100">
+                    <button id="webhook-save" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase">Simpan</button>
+                    ${st.webhook_url ? '<button id="webhook-test" class="bg-indigo-50 text-indigo-600 px-4 py-2 rounded-xl text-[10px] font-black uppercase">Tes</button>' : ''}</div>
+                    <p class="text-[10px] text-slate-400">Kosongkan lalu Simpan untuk menghapus. Setiap pembayaran terdeteksi, server kirim POST <code>qris.paid</code> dengan header <code>X-GoMerch-Signature: sha256=HMAC(secret, timestamp + "." + body)</code>.</p>`)}
+                ${card('Contoh pemakaian API', 'code', `<pre class="bg-slate-900 text-slate-100 rounded-xl p-3 text-[10px] overflow-x-auto">${escapeHtml(
+`# Buat QRIS (kode unik otomatis)
+curl -X POST ${origin}/v1/qris \\
+  -H "Authorization: Bearer ${exampleKey}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"amount": 50000, "reference_id": "INV-001"}'
+
+# Cek status
+curl "${origin}/v1/qris?reference_id=INV-001" \\
+  -H "Authorization: Bearer ${exampleKey}"`)}</pre>
+                    <a href="/docs#integration" class="text-[10px] font-black text-indigo-600 uppercase">Dokumentasi lengkap →</a>`)}
+                ${card('QRIS via API (20 terakhir)', 'list', `<div id="recent-api" class="text-xs text-slate-400">Memuat…</div>`)}
+            </div>`;
+            document.getElementById('dashboard-view').innerHTML = html;
+            lucide.createIcons();
+            bindIntegrationEvents();
+            loadRecentApi();
+        }
+
+        function flashBox(title, secret, note) {
+            return `<div class="bg-amber-50 border border-amber-200 rounded-3xl p-5 space-y-2">
+                <p class="text-[10px] font-black text-amber-700 uppercase">${escapeHtml(title)}</p>
+                <div class="flex items-center gap-2"><code id="flash-secret" class="flex-1 font-mono text-xs break-all bg-white rounded-xl p-2">${escapeHtml(secret)}</code>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('flash-secret').textContent)" class="text-[10px] font-black text-amber-700 uppercase">Copy</button></div>
+                <p class="text-[10px] text-amber-700">${escapeHtml(note)}</p></div>`;
+        }
+
+        async function saveMaster(qr) {
+            if (!qr) return alert('QR tidak terbaca dari gambar. Coba foto yang lebih jelas atau tempel string.');
+            const res = await integrationCall('master-qris', { static_qr: qr });
+            if (!res.success) return alert(errorText(res, 'Gagal menyimpan QRIS master'));
+            renderIntegration(`<div class="bg-emerald-50 text-emerald-700 rounded-2xl p-3 text-xs font-bold">QRIS master tersimpan: ${escapeHtml(res.master_info.merchant_name)} (${escapeHtml(res.master_info.nmid || '-')})</div>`);
+        }
+
+        function bindIntegrationEvents() {
+            const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+            document.getElementById('master-file').onchange = async (e) => saveMaster(await decodeQrFile(e.target.files[0]));
+            on('master-text-toggle', () => document.getElementById('master-text-wrap').classList.toggle('hidden'));
+            on('master-text-save', () => saveMaster(document.getElementById('master-text').value.trim()));
+            on('gobiz-connect', async () => {
+                const refresh_token = safeStorageGet('refresh_token');
+                if (!refresh_token) return alert('Refresh token tidak ada. Login ulang dulu.');
+                const res = await integrationCall('connect', { refresh_token });
+                if (!res.success) return alert(errorText(res, 'Gagal menghubungkan server'));
+                renderIntegration();
+            });
+            on('gobiz-disconnect', async () => {
+                if (!confirm('Putuskan koneksi server? Status bayar API & webhook berhenti.')) return;
+                const res = await integrationCall('disconnect');
+                if (!res.success) return alert(errorText(res, 'Gagal'));
+                renderIntegration();
+            });
+            on('key-create', async () => {
+                const res = await integrationCall('api-keys/create', { label: document.getElementById('key-label').value.trim() || 'API key' });
+                if (!res.success) return alert(errorText(res, 'Gagal membuat key'));
+                renderIntegration(flashBox('API key baru', res.api_key, 'Simpan sekarang. Key ini hanya ditampilkan sekali.'));
+            });
+            document.querySelectorAll('[data-revoke]').forEach((b) => b.onclick = async () => {
+                if (!confirm('Cabut API key ini? Sistem yang memakainya akan berhenti.')) return;
+                const res = await integrationCall('api-keys/revoke', { id: b.dataset.revoke });
+                if (!res.success) return alert(errorText(res, 'Gagal'));
+                renderIntegration();
+            });
+            on('webhook-save', async () => {
+                const res = await integrationCall('webhook', { url: document.getElementById('webhook-url').value.trim() });
+                if (!res.success) return alert(errorText(res, 'Gagal menyimpan webhook'));
+                renderIntegration(res.webhook_secret ? flashBox('Webhook secret', res.webhook_secret, 'Pakai untuk verifikasi signature. Hanya ditampilkan sekali; simpan ulang URL untuk membuat secret baru.') : '');
+            });
+            on('webhook-test', async () => {
+                const res = await integrationCall('webhook/test');
+                if (!res.success) return alert(errorText(res, 'Gagal'));
+                alert(res.result.delivered ? 'Webhook terkirim (HTTP ' + res.result.status + ')' : 'Gagal: ' + res.result.error);
+            });
+        }
+
+        async function loadRecentApi() {
+            const el = document.getElementById('recent-api');
+            try {
+                const res = await authFetchJSON('/api/integration/qris/recent', 'POST');
+                if (!res.success) { el.innerText = errorText(res, 'Gagal memuat'); return; }
+                if (!res.sessions.length) { el.innerText = 'Belum ada QRIS dari API.'; return; }
+                const color = { PAID: 'text-emerald-600', PENDING: 'text-orange-500', EXPIRED: 'text-slate-400' };
+                el.innerHTML = `<table class="w-full"><thead><tr class="text-[9px] uppercase text-left"><th class="py-1">Ref</th><th>Nominal</th><th>Status</th><th>Webhook</th><th>Dibuat</th></tr></thead><tbody>${
+                    res.sessions.map(s => `<tr class="border-t border-slate-50 text-slate-600"><td class="py-2 font-mono text-[10px]">${escapeHtml(s.reference_id || s.qris_id.slice(0, 8))}</td><td class="font-bold">${escapeHtml(formatIDR(s.amount))}</td><td class="font-black ${color[s.status] || ''}">${escapeHtml(s.status)}</td><td class="text-[10px]">${s.webhook ? (s.webhook.delivered ? 'terkirim' : escapeHtml('gagal x' + s.webhook.attempts)) : '-'}</td><td class="text-[10px]">${escapeHtml(fmtDate(s.created_at))}</td></tr>`).join('')
+                }</tbody></table>`;
+            } catch (e) { el.innerText = 'Gagal memuat'; }
+        }
+
+        async function openQris() {
+            document.getElementById('qris-modal').classList.remove('hidden');
+            const staticEl = document.getElementById('qr-static');
+            if (staticEl.value.trim()) return;
+            try {
+                if (!integrationState) await integrationCall('status');
+                if (integrationState?.master_qris) {
+                    staticEl.value = integrationState.master_qris;
+                    document.getElementById('qr-unique').checked = true;
+                    document.getElementById('drop-zone-content').innerHTML = `<p class="text-[9px] font-black text-emerald-600 uppercase">QRIS master dipakai: ${escapeHtml(integrationState.master_info?.merchant_name || '')}</p>`;
+                }
+            } catch (e) {}
+        }
+        function closeQris() { 
+            document.getElementById('qris-modal').classList.add('hidden'); 
+            stopPolling();
+        }
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('qr-file-input');
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => handleFiles(e.target.files);
+
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('drop-zone--over'); };
+        dropZone.ondragleave = () => dropZone.classList.remove('drop-zone--over');
+        dropZone.ondrop = (e) => { e.preventDefault(); dropZone.classList.remove('drop-zone--over'); handleFiles(e.dataTransfer.files); };
+
+        function handleFiles(files) {
+            if (!files[0]) return;
+            const file = files[0];
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    if (code) {
+                        document.getElementById('qr-static').value = code.data;
+                        document.getElementById('drop-zone-content').innerHTML = `
+                            <i data-lucide="check-circle" class="w-6 h-6 text-emerald-500 mx-auto mb-1"></i>
+                            <p class="text-[9px] font-black text-emerald-600 uppercase">QR Scanned Successfully</p>
+                        `;
+                        lucide.createIcons();
+                    } else {
+                        alert("Tidak dapat membaca QR dari gambar ini.");
+                    }
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleQRGen() {
+            const amount = document.getElementById('qr-amount').value.trim();
+            const static_qr = document.getElementById('qr-static').value.trim();
+            const unique_code = document.getElementById('qr-unique').checked;
+            const btn = document.getElementById('qr-btn');
+            if (!/^\d+$/.test(amount) || Number(amount) < 1) return alert('Nominal wajib bilangan bulat lebih dari 0.');
+            if (!static_qr) return alert('Isi atau upload QRIS statis dulu.');
+            stopPolling();
+            btn.disabled = true; btn.innerText = "Processing...";
+            try {
+                const res = await fetchJSON('/api/qris/create', 'POST', { amount, static_qr, unique_code });
+                if (!res.success) { alert(errorText(res, 'Gagal membuat QRIS')); return; }
+                qData = { qris_id: res.qris_id };
+                document.getElementById('qr-img').src = res.qr_image;
+                document.getElementById('qr-final-amount').innerText = formatIDR(res.amount);
+                const warn = document.getElementById('qr-warning');
+                warn.innerText = res.warning || '';
+                warn.classList.toggle('hidden', !res.warning);
+                document.getElementById('qr-res').classList.remove('hidden');
+                document.getElementById('qr-status').innerText = "Waiting Payment";
+                document.getElementById('qr-status').classList.replace('text-emerald-500', 'text-orange-500');
+                document.getElementById('polling-dot').classList.replace('bg-emerald-500', 'bg-orange-500');
+                startPolling();
+            } catch(e) { alert("Gagal membuat QRIS"); }
+            finally { btn.disabled = false; btn.innerText = "Generate QR"; }
+        }
+
+        function startPolling() {
+            stopPolling();
+            pollingStartedAt = Date.now();
+            pollingInterval = setInterval(() => {
+                if (Date.now() - pollingStartedAt > POLL_MAX_MS) {
+                    stopPolling();
+                    document.getElementById('qr-status').innerText = "Auto check berhenti (30 menit). Pakai Manual Check.";
+                    return;
+                }
+                checkQR();
+            }, 5000);
+        }
+
+        function stopPolling() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+
+        async function checkQR() {
+            const statusEl = document.getElementById('qr-status');
+            const dotEl = document.getElementById('polling-dot');
+            if (!qData) return;
+            try {
+                const res = await authFetchJSON('/api/qris/status', 'POST', qData);
+                if (res.code === 'QRIS_NOT_FOUND') {
+                    stopPolling();
+                    statusEl.innerText = "QRIS tidak dikenal server (restart?). Buat ulang.";
+                    return;
+                }
+                if(res.status === 'PAID') {
+                    statusEl.innerText = "SUCCESSFUL!";
+                    statusEl.classList.replace('text-orange-500', 'text-emerald-500');
+                    dotEl.classList.replace('bg-orange-500', 'bg-emerald-500');
+                    stopPolling();
+                }
+            } catch(e) {}
+        }
+
+        function setDashboardLoader(show) {
+            document.getElementById('dashboard-loader').classList.toggle('hidden', !show);
+            document.getElementById('dashboard-view').classList.toggle('hidden', show);
+        }
+
+        function clearStoredTokens() {
+            safeStorageRemove('access_token');
+            safeStorageRemove('refresh_token');
+            document.getElementById('token-val').innerText = '...';
+            document.getElementById('refresh-token-val').innerText = '...';
+            setTokenStatus('Token belum divalidasi');
+        }
+
+        function forceLogout(message = null) {
+            stopPolling();
+            clearStoredTokens();
+            goToStep('login');
+            if (message) alert(message);
+        }
+
+        function handleLogout() {
+            forceLogout();
+        }
+
+        window.onload = async () => {
+            const t = localStorage.getItem('access_token');
+            const r = localStorage.getItem('refresh_token');
+            if(t) {
+                saveTokens(t, r);
+                goToStep('dashboard');
+                await validateCurrentSession();
+            }
+        }
+    </script>
+</body>
+</html>
